@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ p.title }} <span class="badge {{ p.status|css }}">{{ p.status }}</span></h1>
+<div class="card">
+  <dl>
+    <dt>Client</dt><dd>{{ p.client }}</dd>
+    <dt>Service</dt><dd>{{ p.service_name or '-' }}</dd>
+    <dt>Budget</dt><dd>{{ p.budget|money }}</dd>
+    <dt>Posted / deadline</dt><dd>{{ p.posted_date }} &rarr; {{ p.deadline }}</dd>
+    <dt>Description</dt><dd>{{ p.description }}</dd>
+    <dt>Required skills</dt>
+    <dd>{% for r in reqs %}<span class="badge">{{ r.skill_name }} ({{ r.required_level }})</span> {% else %}<span class="muted">none listed</span>{% endfor %}</dd>
+    {% if assignment %}<dt>Assignment</dt><dd><a href="{{ url_for('assignment_detail', aid=assignment.assignment_id) }}">View assignment #{{ assignment.assignment_id }}</a></dd>{% endif %}
+  </dl>
+</div>
+
+<h2>Proposals</h2>
+<table>
+  <tr><th>Freelancer</th><th class="num">Bid</th><th class="num">Days</th><th class="num">Rating</th><th>Cover letter</th><th>Status</th><th></th></tr>
+  {% for pr in proposals %}
+  <tr>
+    <td>{{ pr.freelancer }}</td><td class="num">{{ pr.bid_amount|money }}</td><td class="num">{{ pr.delivery_days }}</td>
+    <td class="num">{{ pr.rating or '-' }}</td><td>{{ pr.cover_letter }}</td>
+    <td><span class="badge {{ pr.status|css }}">{{ pr.status }}</span></td>
+    <td>
+      {% if p.status == 'Open' and pr.status == 'Pending' %}
+      <form method="post" action="{{ url_for('proposal_award', prop_id=pr.proposal_id) }}" class="inline">
+        <input type="date" name="start_date" value="{{ today }}">
+        <button class="small">Award</button>
+      </form>
+      {% endif %}
+    </td>
+  </tr>
+  {% else %}<tr><td colspan="7" class="muted">No proposals yet.</td></tr>{% endfor %}
+</table>
+
+{% if p.status == 'Open' %}
+<h2>Submit a proposal <span class="muted">(sp_submit_proposal)</span></h2>
+<form method="post" action="{{ url_for('proposal_submit', pid=p.project_id) }}" class="card">
+  <div class="row">
+    <div><label>Freelancer</label>
+      <select name="freelancer_id">{% for f in freelancers %}<option value="{{ f.freelancer_id }}">{{ f.name }}</option>{% endfor %}</select></div>
+    <div><label>Bid (USD)</label><input type="number" step="0.01" name="bid" required></div>
+    <div><label>Delivery days</label><input type="number" name="days" min="1" required></div>
+  </div>
+  <div style="margin-top:12px"><label>Cover letter</label><textarea name="cover_letter"></textarea></div>
+  <p><button>Submit proposal</button></p>
+</form>
+
+{% if matches %}
+<h2>Freelancers matching all requirements <span class="muted">(sp_match_freelancers_to_project)</span></h2>
+<table>
+  <tr><th>Freelancer</th><th class="num">Hourly rate</th><th class="num">Rating</th></tr>
+  {% for m in matches %}
+  <tr><td><a href="{{ url_for('freelancer_detail', fid=m.freelancer_id) }}">{{ m.freelancer_name }}</a></td>
+      <td class="num">{{ m.hourly_rate|money }}</td><td class="num">{{ m.avg_rating or '-' }}</td></tr>
+  {% endfor %}
+</table>
+{% endif %}
+{% endif %}
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Freelancers</h1>
+
+<div class="card">
+  <b>Find by skill</b> <span class="muted">(sp_find_freelancers_by_skill)</span>
+  <form method="get" class="inline" style="margin-top:8px">
+    <div><label>Skill</label>
+      <select name="skill" required>
+        <option value="">Choose...</option>
+        {% for s in skills %}<option {{ 'selected' if s.skill_name == skill }}>{{ s.skill_name }}</option>{% endfor %}
+      </select></div>
+    <div><label>Minimum level</label>
+      <select name="level">{% for l in LEVELS %}<option {{ 'selected' if l == level }}>{{ l }}</option>{% endfor %}</select></div>
+    <button>Search</button>
+  </form>
+  {% if found is not none %}
+  <table style="margin-top:12px">
+    <tr><th>Freelancer</th><th>Country</th><th class="num">Rate</th><th>Level</th><th class="num">Years</th><th class="num">Rating</th></tr>
+    {% for f in found %}
+    <tr><td><a href="{{ url_for('freelancer_detail', fid=f.freelancer_id) }}">{{ f.freelancer_name }}</a></td>
+        <td>{{ f.country }}</td><td class="num">{{ f.hourly_rate|money }}</td><td>{{ f.proficiency_level }}</td>
+        <td class="num">{{ f.years_experience }}</td><td class="num">{{ f.avg_rating or '-' }}</td></tr>
+    {% else %}<tr><td colspan="6" class="muted">No freelancer matches.</td></tr>{% endfor %}
+  </table>
+  {% endif %}
+</div>
+
+<h2>All freelancers <span class="muted">(vw_freelancer_project_summary)</span></h2>
+<table>
+  <tr><th>#</th><th>Name</th><th>Country</th><th class="num">Assignments</th><th class="num">Completed</th><th class="num">Active</th><th class="num">Gross</th><th class="num">Net</th><th class="num">Rating</th></tr>
+  {% for f in rows %}
+  <tr><td>{{ f.freelancer_id }}</td>
+      <td><a href="{{ url_for('freelancer_detail', fid=f.freelancer_id) }}">{{ f.freelancer_name }}</a></td>
+      <td>{{ f.country }}</td><td class="num">{{ f.total_assignments }}</td><td class="num">{{ f.completed_projects }}</td>
+      <td class="num">{{ f.active_projects }}</td><td class="num">{{ f.gross_earnings|money }}</td>
+      <td class="num">{{ f.net_earnings|money }}</td><td class="num">{{ f.avg_client_rating or '-' }}</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}

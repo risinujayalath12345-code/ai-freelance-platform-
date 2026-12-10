@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Post a project</h1>
+<p class="muted">Calls <code>sp_create_project</code> then <code>sp_add_project_requirement</code> for each skill you pick.</p>
+<form method="post" class="card">
+  <div class="row">
+    <div><label>Client</label>
+      <select name="client_id" required>
+        {% for c in clients %}<option value="{{ c.client_id }}" {{ 'selected' if form.get('client_id') == c.client_id|string }}>{{ c.organization_name }}</option>{% endfor %}
+      </select></div>
+    <div><label>AI service</label>
+      <select name="service_id"><option value="">(none)</option>
+        {% for s in services %}<option value="{{ s.service_id }}" {{ 'selected' if form.get('service_id') == s.service_id|string }}>{{ s.service_name }}</option>{% endfor %}
+      </select></div>
+    <div><label>Budget (USD)</label><input type="number" step="0.01" name="budget" value="{{ form.get('budget','') }}" required></div>
+    <div><label>Deadline</label><input type="date" name="deadline" value="{{ form.get('deadline','') }}" required></div>
+  </div>
+  <div style="margin-top:12px"><label>Title</label><input name="title" maxlength="150" value="{{ form.get('title','') }}" required></div>
+  <div style="margin-top:12px"><label>Description</label><textarea name="description" required>{{ form.get('description','') }}</textarea></div>
+
+  <h2>Required skills</h2>
+  <div class="row">
+    {% for s in skills %}
+    <div><label>{{ s.skill_name }}</label>
+      <select name="level_{{ s.skill_id }}">
+        <option value="">Not required</option>
+        {% for l in LEVELS %}<option {{ 'selected' if form.get('level_' ~ s.skill_id) == l }}>{{ l }}</option>{% endfor %}
+      </select></div>
+    {% endfor %}
+  </div>
+  <p><button>Post project</button></p>
+</form>
+{% endblock %}

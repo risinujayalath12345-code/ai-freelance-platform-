@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ profile.first_name }} {{ profile.last_name }} <span class="badge {{ profile.account_status|css }}">{{ profile.account_status }}</span></h1>
+<p class="muted">Data from <code>sp_freelancer_report</code>.</p>
+<div class="card">
+  <dl>
+    <dt>Country</dt><dd>{{ profile.country }}</dd>
+    <dt>Hourly rate</dt><dd>{{ profile.hourly_rate|money }}</dd>
+    <dt>Email</dt><dd>{{ profile.email }}</dd>
+    <dt>Registered</dt><dd>{{ profile.registered_date }}</dd>
+    <dt>Bio</dt><dd>{{ profile.bio }}</dd>
+    <dt>Assignments</dt><dd>{{ summary.total_assignments }} ({{ summary.completed_projects }} completed, {{ summary.active_projects }} active)</dd>
+    <dt>Earnings</dt><dd>{{ summary.gross_earnings|money }} gross / {{ summary.net_earnings|money }} net of platform fees</dd>
+    <dt>Client rating</dt><dd>{{ summary.avg_client_rating or 'not yet rated' }}</dd>
+  </dl>
+</div>
+
+<h2>Skills</h2>
+<table>
+  <tr><th>Skill</th><th>Proficiency</th><th class="num">Years</th></tr>
+  {% for s in skills %}<tr><td>{{ s.skill_name }}</td><td>{{ s.proficiency_level }}</td><td class="num">{{ s.years_experience }}</td></tr>
+  {% else %}<tr><td colspan="3" class="muted">No skills listed.</td></tr>{% endfor %}
+</table>
+
+<h2>Assignment history</h2>
+<table>
+  <tr><th>Project</th><th>Client</th><th>Status</th><th class="num">Agreed</th><th class="num">Paid</th><th>Start</th><th>End</th></tr>
+  {% for h in history %}
+  <tr><td>{{ h.title }}</td><td>{{ h.client }}</td><td><span class="badge {{ h.status|css }}">{{ h.status }}</span></td>
+      <td class="num">{{ h.agreed_amount|money }}</td><td class="num">{{ h.paid_amount|money }}</td>
+      <td>{{ h.start_date }}</td><td>{{ h.end_date or '-' }}</td></tr>
+  {% else %}<tr><td colspan="7" class="muted">No assignments yet.</td></tr>{% endfor %}
+</table>
+<p><a href="{{ url_for('freelancers') }}">&larr; All freelancers</a></p>
+{% endblock %}

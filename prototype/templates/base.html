@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}AI Freelance Platform{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<nav>
+  <span class="logo">AI Freelance Platform</span>
+  <a href="{{ url_for('dashboard') }}">Dashboard</a>
+  <a href="{{ url_for('projects') }}">Projects</a>
+  <a href="{{ url_for('project_new') }}">Post project</a>
+  <a href="{{ url_for('assignments') }}">Assignments</a>
+  <a href="{{ url_for('freelancers') }}">Freelancers</a>
+  <a href="{{ url_for('clients') }}">Clients</a>
+  <a href="{{ url_for('services') }}">Services</a>
+  <a href="{{ url_for('reports') }}">Revenue</a>
+</nav>
+<main>
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for cat, msg in messages %}<div class="flash {{ cat }}">{{ msg }}</div>{% endfor %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+</body>
+</html>

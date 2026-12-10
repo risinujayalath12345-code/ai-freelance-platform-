@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Dashboard</h1>
+<div class="grid">
+  <div class="stat"><b>{{ stats.open_projects }}</b><span>Open projects</span></div>
+  <div class="stat"><b>{{ stats.in_progress }}</b><span>In progress</span></div>
+  <div class="stat"><b>{{ stats.completed }}</b><span>Completed</span></div>
+  <div class="stat"><b>{{ stats.freelancers }}</b><span>Active freelancers</span></div>
+  <div class="stat"><b>{{ stats.clients }}</b><span>Active clients</span></div>
+  <div class="stat"><b>{{ stats.total_paid|money }}</b><span>Total paid (USD)</span></div>
+  <div class="stat"><b>{{ stats.open_complaints }}</b><span>Unresolved complaints</span></div>
+</div>
+
+<h2>Monthly platform revenue <span class="muted">(vw_monthly_revenue)</span></h2>
+<table>
+  <tr><th>Month</th><th class="num">Payments</th><th class="num">Total paid</th><th class="num">Platform fees</th><th></th></tr>
+  {% set mx = (revenue|map(attribute='platform_fees')|map('float')|max) if revenue else 1 %}
+  {% for r in revenue %}
+  <tr>
+    <td>{{ r.revenue_month }}</td><td class="num">{{ r.payments_count }}</td>
+    <td class="num">{{ r.total_paid|money }}</td><td class="num">{{ r.platform_fees|money }}</td>
+    <td><div class="bar"><i style="width:{{ (r.platform_fees|float / mx * 100)|round|int }}%"></i></div></td>
+  </tr>
+  {% else %}<tr><td colspan="5" class="muted">No payments yet.</td></tr>{% endfor %}
+</table>
+
+<h2>Top freelancers by earnings <span class="muted">(vw_freelancer_project_summary)</span></h2>
+<table>
+  <tr><th>Freelancer</th><th>Country</th><th class="num">Completed</th><th class="num">Gross</th><th class="num">Net (after fees)</th><th class="num">Rating</th></tr>
+  {% for f in top %}
+  <tr>
+    <td><a href="{{ url_for('freelancer_detail', fid=f.freelancer_id) }}">{{ f.freelancer_name }}</a></td>
+    <td>{{ f.country }}</td><td class="num">{{ f.completed_projects }}</td>
+    <td class="num">{{ f.gross_earnings|money }}</td><td class="num">{{ f.net_earnings|money }}</td>
+    <td class="num">{{ f.avg_client_rating or '-' }}</td>
+  </tr>
+  {% endfor %}
+</table>
+{% endblock %}

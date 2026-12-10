@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Assignments &amp; payments</h1>
+<p class="muted">From <code>vw_project_payment_summary</code>.</p>
+<table>
+  <tr><th>#</th><th>Project</th><th>Client</th><th>Freelancer</th><th>Project status</th><th class="num">Agreed</th><th class="num">Paid</th><th class="num">Outstanding</th><th>Payment</th></tr>
+  {% for r in rows %}
+  <tr>
+    <td>{{ r.assignment_id }}</td>
+    <td><a href="{{ url_for('assignment_detail', aid=r.assignment_id) }}">{{ r.title }}</a></td>
+    <td>{{ r.client }}</td><td>{{ r.freelancer }}</td>
+    <td><span class="badge {{ r.project_status|css }}">{{ r.project_status }}</span></td>
+    <td class="num">{{ r.agreed_amount|money }}</td><td class="num">{{ r.paid_amount|money }}</td>
+    <td class="num">{{ r.outstanding_amount|money }}</td>
+    <td><span class="badge {{ r.payment_status|css }}">{{ r.payment_status }}</span></td>
+  </tr>
+  {% endfor %}
+</table>
+{% endblock %}

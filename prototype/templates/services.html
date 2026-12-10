@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>AI services</h1>
+<p class="muted">From <code>vw_ai_service_report</code>.</p>
+<table>
+  <tr><th>Service</th><th>Category</th><th class="num">Base price</th><th class="num">Projects requested</th><th class="num">Avg budget</th><th class="num">Freelancers offering</th></tr>
+  {% for s in rows %}
+  <tr><td>{{ s.service_name }}</td><td>{{ s.category_name }}</td><td class="num">{{ s.base_price|money }}</td>
+      <td class="num">{{ s.projects_requested }}</td><td class="num">{{ s.avg_project_budget|money }}</td>
+      <td class="num">{{ s.freelancers_offering }}</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}

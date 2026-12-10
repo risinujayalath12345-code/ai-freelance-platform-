@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Projects</h1>
+<form class="inline" method="get" style="margin-bottom:12px">
+  <div><label>Status</label>
+    <select name="status" onchange="this.form.submit()">
+      <option value="">All</option>
+      {% for s in ['Open','In Progress','Completed','Cancelled'] %}
+      <option {{ 'selected' if s == status }}>{{ s }}</option>{% endfor %}
+    </select></div>
+  <a class="btn" href="{{ url_for('project_new') }}">+ Post project</a>
+</form>
+<table>
+  <tr><th>#</th><th>Title</th><th>Client</th><th>Service</th><th class="num">Budget</th><th>Deadline</th><th class="num">Bids</th><th>Status</th></tr>
+  {% for r in rows %}
+  <tr>
+    <td>{{ r.project_id }}</td>
+    <td><a href="{{ url_for('project_detail', pid=r.project_id) }}">{{ r.title }}</a></td>
+    <td>{{ r.client }}</td><td>{{ r.service_name or '-' }}</td>
+    <td class="num">{{ r.budget|money }}</td><td>{{ r.deadline }}</td><td class="num">{{ r.proposals }}</td>
+    <td><span class="badge {{ r.status|css }}">{{ r.status }}</span></td>
+  </tr>
+  {% else %}<tr><td colspan="8" class="muted">No projects found.</td></tr>{% endfor %}
+</table>
+{% endblock %}

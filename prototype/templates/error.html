@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Database error</h1>
+<div class="card">
+  <p>{{ error }}</p>
+  <p class="muted">If the database is unreachable, check that MySQL is running, that the four SQL files have been loaded,
+  and that the DB_HOST / DB_USER / DB_PASSWORD / DB_NAME environment variables are correct.</p>
+  <a class="btn" href="{{ url_for('dashboard') }}">Back to dashboard</a>
+</div>
+{% endblock %}

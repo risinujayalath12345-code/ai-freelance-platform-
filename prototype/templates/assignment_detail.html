@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Assignment #{{ a.assignment_id }}: {{ a.title }} <span class="badge {{ a.status|css }}">{{ a.status }}</span></h1>
+<div class="card">
+  <dl>
+    <dt>Project</dt><dd><a href="{{ url_for('project_detail', pid=a.project_id) }}">#{{ a.project_id }}</a></dd>
+    <dt>Client</dt><dd>{{ a.client }}</dd>
+    <dt>Freelancer</dt><dd>{{ a.freelancer }}</dd>
+    <dt>Dates</dt><dd>{{ a.start_date }} &rarr; {{ a.end_date or 'ongoing' }}</dd>
+    <dt>Agreed</dt><dd>{{ a.agreed_amount|money }}</dd>
+    <dt>Paid</dt><dd>{{ a.paid_amount|money }}</dd>
+    <dt>Outstanding</dt><dd>{{ a.outstanding_amount|money }}</dd>
+  </dl>
+  {% if a.status == 'Active' %}
+  <form method="post" action="{{ url_for('assignment_status', aid=a.assignment_id) }}" class="inline" style="margin-top:12px">
+    <button name="status" value="Completed">Mark completed</button>
+    <button name="status" value="Terminated" class="danger">Terminate</button>
+  </form>
+  {% endif %}
+</div>
+
+<h2>Payments</h2>
+<table>
+  <tr><th>Ref</th><th>Date</th><th>Method</th><th class="num">Amount</th><th class="num">Platform fee</th><th>Status</th><th>Change status</th></tr>
+  {% for p in payments %}
+  <tr>
+    <td>{{ p.reference_no or '-' }}</td><td>{{ p.payment_date }}</td><td>{{ p.method }}</td>
+    <td class="num">{{ p.amount|money }}</td><td class="num">{{ p.fee|money }}</td>
+    <td><span class="badge {{ p.status|css }}">{{ p.status }}</span></td>
+    <td>
+      <form method="post" action="{{ url_for('payment_status', pay_id=p.payment_id) }}" class="inline">
+        <select name="status">{% for s in PAY_STATUSES %}<option {{ 'selected' if s == p.status }}>{{ s }}</option>{% endfor %}</select>
+        <button class="small alt">Update</button>
+      </form>
+    </td>
+  </tr>
+  {% else %}<tr><td colspan="7" class="muted">No payments recorded.</td></tr>{% endfor %}
+</table>
+
+<div class="card" style="margin-top:12px">
+  <b>Record payment</b> <span class="muted">(the trigger blocks overpayment and updates paid / outstanding)</span>
+  <form method="post" action="{{ url_for('payment_add', aid=a.assignment_id) }}" class="inline" style="margin-top:8px">
+    <div><label>Amount</label><input type="number" step="0.01" name="amount" required></div>
+    <div><label>Date</label><input type="date" name="payment_date" value="{{ today }}" required></div>
+    <div><label>Method</label><select name="method">{% for m in METHODS %}<option>{{ m }}</option>{% endfor %}</select></div>
+    <div><label>Status</label><select name="status">{% for s in PAY_STATUSES %}<option {{ 'selected' if s == 'Completed' }}>{{ s }}</option>{% endfor %}</select></div>
+    <div><label>Reference</label><input name="reference_no" maxlength="40"></div>
+    <button>Record</button>
+  </form>
+</div>
+
+<h2>Reviews</h2>
+<table>
+  <tr><th>By</th><th>Rating</th><th>Comment</th><th>Date</th></tr>
+  {% for r in reviews %}
+  <tr><td>{{ r.reviewer_type }}</td><td>{{ '★' * r.rating }}{{ '☆' * (5 - r.rating) }}</td><td>{{ r.comment }}</td><td>{{ r.review_date }}</td></tr>
+  {% else %}<tr><td colspan="4" class="muted">No reviews yet.</td></tr>{% endfor %}
+</table>
+<div class="card" style="margin-top:12px">
+  <b>Add review</b> <span class="muted">(only allowed once the assignment is Completed)</span>
+  <form method="post" action="{{ url_for('review_add', aid=a.assignment_id) }}" class="inline" style="margin-top:8px">
+    <div><label>Reviewer</label><select name="reviewer_type"><option>Client</option><option>Freelancer</option></select></div>
+    <div><label>Rating (1-5)</label><input type="number" name="rating" min="1" max="5" required></div>
+    <div style="flex:1"><label>Comment</label><input name="comment" maxlength="500" style="width:100%"></div>
+    <button>Save review</button>
+  </form>
+</div>
+
+<h2>Complaints</h2>
+<table>
+  <tr><th>Raised by</th><th>Subject</th><th>Details</th><th>Status</th><th>Created</th><th>Resolution</th></tr>
+  {% for c in complaints %}
+  <tr><td>{{ c.raised_by }}</td><td>{{ c.subject }}</td><td>{{ c.details }}</td>
+      <td><span class="badge {{ c.status|css }}">{{ c.status }}</span></td><td>{{ c.created_date }}</td><td>{{ c.resolution_notes or '' }}</td></tr>
+  {% else %}<tr><td colspan="6" class="muted">No complaints.</td></tr>{% endfor %}
+</table>
+<div class="card" style="margin-top:12px">
+  <b>Log complaint</b>
+  <form method="post" action="{{ url_for('complaint_add', aid=a.assignment_id) }}" class="inline" style="margin-top:8px">
+    <div><label>Raised by</label><select name="raised_by"><option>Client</option><option>Freelancer</option></select></div>
+    <div><label>Subject</label><input name="subject" maxlength="120" required></div>
+    <div style="flex:1"><label>Details</label><input name="details" maxlength="500" style="width:100%"></div>
+    <button>Log complaint</button>
+  </form>
+</div>
+{% endblock %}

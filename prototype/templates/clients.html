@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Clients</h1>
+<p class="muted">From <code>vw_client_project_summary</code>.</p>
+<table>
+  <tr><th>#</th><th>Organisation</th><th>Country</th><th class="num">Posted</th><th class="num">Open</th><th class="num">In progress</th><th class="num">Completed</th><th class="num">Total budget</th><th class="num">Total paid</th><th class="num">Rating</th></tr>
+  {% for c in rows %}
+  <tr><td>{{ c.client_id }}</td><td>{{ c.organization_name }}</td><td>{{ c.country }}</td>
+      <td class="num">{{ c.projects_posted }}</td><td class="num">{{ c.open_projects }}</td>
+      <td class="num">{{ c.in_progress_projects }}</td><td class="num">{{ c.completed_projects }}</td>
+      <td class="num">{{ c.total_budget|money }}</td><td class="num">{{ c.total_paid|money }}</td>
+      <td class="num">{{ c.avg_freelancer_rating or '-' }}</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}

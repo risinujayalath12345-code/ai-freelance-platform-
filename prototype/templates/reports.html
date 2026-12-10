@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Revenue report</h1>
+<p class="muted">Calls <code>sp_revenue_report</code>; fees are computed by <code>fn_platform_fee</code> (10% up to 1,000 / 8% up to 3,000 / 5% above).</p>
+<form method="get" class="inline" style="margin-bottom:12px">
+  <div><label>From</label><input type="date" name="from" value="{{ d_from }}"></div>
+  <div><label>To</label><input type="date" name="to" value="{{ d_to }}"></div>
+  <button>Run report</button>
+</form>
+
+{% if totals %}
+<div class="grid">
+  <div class="stat"><b>{{ totals.completed_total|money }}</b><span>Completed payments</span></div>
+  <div class="stat"><b>{{ totals.platform_fees|money }}</b><span>Platform fees</span></div>
+  <div class="stat"><b>{{ totals.pending_total|money }}</b><span>Pending</span></div>
+  <div class="stat"><b>{{ totals.failed_total|money }}</b><span>Failed</span></div>
+</div>
+{% endif %}
+
+<h2>By month</h2>
+<table>
+  <tr><th>Month</th><th class="num">Payments</th><th class="num">Total paid</th><th class="num">Platform fees</th></tr>
+  {% for m in monthly %}
+  <tr><td>{{ m.revenue_month }}</td><td class="num">{{ m.payments_count }}</td>
+      <td class="num">{{ m.total_paid|money }}</td><td class="num">{{ m.platform_fees|money }}</td></tr>
+  {% else %}<tr><td colspan="4" class="muted">No completed payments in this range.</td></tr>{% endfor %}
+</table>
+{% endblock %}
